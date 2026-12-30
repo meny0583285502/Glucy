@@ -23,7 +23,7 @@ fun SukkarMoreScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("עוד", style = MaterialTheme.typography.headlineSmall)
+        Text("Medtronic 780 ועדכון", style = MaterialTheme.typography.headlineSmall)
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

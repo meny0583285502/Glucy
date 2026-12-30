@@ -1117,7 +1117,7 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
         add(NavItem("dashboard", stringResource(R.string.dashboard), Symbols.LegendToggleFilled, Symbols.LegendToggle, TabGlyph.DASHBOARD))
         add(NavItem("sensors", stringResource(R.string.sensors_title), Symbols.SensorsFilled, Symbols.Sensors, TabGlyph.SENSORS))
         add(NavItem("sukkar/upload", "העלאת נתונים", Symbols.CloudUploadFilled, Symbols.CloudUploadFilled, TabGlyph.OTHER))
-        add(NavItem("sukkar/more", "עוד", Symbols.CloudUploadFilled, Symbols.CloudUploadFilled, TabGlyph.OTHER))
+        add(NavItem("sukkar/more", "Medtronic", Symbols.CloudUploadFilled, Symbols.CloudUploadFilled, TabGlyph.OTHER))
         add(NavItem("settings", stringResource(R.string.settings), Symbols.SettingsFilled, Symbols.Settings, TabGlyph.SETTINGS))
     }
     val selectedNavRoute = navItems.firstOrNull {

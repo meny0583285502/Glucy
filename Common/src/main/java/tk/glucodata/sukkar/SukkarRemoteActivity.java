@@ -56,7 +56,7 @@ public class SukkarRemoteActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " SukkarphoneApp/2.0");
+        s.setUserAgentString(s.getUserAgentString() + " SukkarphoneApp/1.0");
         CookieManager.getInstance().setAcceptCookie(true);
         web.addJavascriptInterface(new Bridge(), "SukkarApp");
         web.setWebChromeClient(new WebChromeClient());
@@ -72,6 +72,7 @@ public class SukkarRemoteActivity extends Activity {
             @Override public void onPageStarted(WebView v, String url, Bitmap f) { failed = false; grabPhone(Uri.parse(url)); }
             @Override public void doUpdateVisitedHistory(WebView v, String url, boolean r) { grabPhone(Uri.parse(url)); }
             @Override public void onReceivedError(WebView v, int code, String desc, String url) {
+                lastErr = code + " " + desc;
                 if (url != null && (url.startsWith(SukkarPrefs.BASE) || url.startsWith(SukkarPrefs.ALT))) {
                     if (url.startsWith(SukkarPrefs.BASE) && !triedAlt) {
                         triedAlt = true;
@@ -79,7 +80,7 @@ public class SukkarRemoteActivity extends Activity {
                         return;
                     }
                     failed = true;
-                    v.loadData("<html dir='rtl'><meta name='viewport' content='width=device-width'><body style='font-family:sans-serif;text-align:center;padding:40px;background:#0f172a;color:#fff'><h2>לא ניתן לפתוח את האתר</h2><p>ייתכן שאין חיבור לאינטרנט, או שהאתר חסום בסינון. בדוק ונסה שוב.</p><button style='font-size:20px;padding:12px 28px' onclick='location.href=\"" + SukkarPrefs.BASE + "\"'>נסה שוב</button></body></html>", "text/html; charset=utf-8", "UTF-8");
+                    v.loadData("<html dir='rtl'><meta name='viewport' content='width=device-width'><body style='font-family:sans-serif;text-align:center;padding:40px;background:#0f172a;color:#fff'><h2>לא ניתן לפתוח את האתר</h2><p>ייתכן שאין חיבור לאינטרנט, או שהאתר חסום בסינון. בדוק ונסה שוב.</p><p dir='ltr' style='color:#94a3b8'>" + lastErr + "</p><button style='font-size:20px;padding:12px 28px' onclick='location.href=\"" + SukkarPrefs.BASE + "\"'>נסה שוב</button></body></html>", "text/html; charset=utf-8", "UTF-8");
                 }
             }
         });
@@ -130,6 +131,7 @@ public class SukkarRemoteActivity extends Activity {
     }
 
     private boolean triedAlt = false;
+    private String lastErr = "";
 
     private void grabPhone(Uri u) {
         try {

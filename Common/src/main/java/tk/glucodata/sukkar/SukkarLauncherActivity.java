@@ -149,13 +149,25 @@ public class SukkarLauncherActivity extends Activity {
     private void askSensor() {
         showChoice("איזה חיישן מחובר?", "בחר את סוג החיישן",
             new String[]{"ליברה", "דקסקום", "מדטרוניק"},
-            new String[]{"ליברה 2 וליברה 3", "דקסקום G7 ו-ONE+", "ניסיוני, עדיין בפיתוח"},
+            new String[]{"ליברה 2 וליברה 3", "דקסקום G7 ו-ONE+", "ניסיוני, משאבת MiniMed"},
             new Act[]{
-                new Act() { @Override public void run() { askUpload(); } },
-                new Act() { @Override public void run() { askUpload(); } },
-                new Act() { @Override public void run() {
-                    Toast.makeText(SukkarLauncherActivity.this, "מדטרוניק עדיין בפיתוח. בינתיים בחר ליברה או דקסקום.", Toast.LENGTH_LONG).show();
-                } }});
+                new Act() { @Override public void run() { chosenSensor = "LIBRE"; askUpload(); } },
+                new Act() { @Override public void run() { chosenSensor = "DEXCOM"; askUpload(); } },
+                new Act() { @Override public void run() { medtronicInfo(); } }});
+    }
+
+    private void medtronicInfo() {
+        new AlertDialog.Builder(this)
+            .setTitle("מדטרוניק (ניסיוני)")
+            .setMessage("החיבור הישיר למשאבת MiniMed דרך בלוטות׳ עדיין לא עובד: המשאבה מתנתקת לפני שלב האימות, ולכן הוא עדיין לא נכלל באפליקציה.\n\nבינתיים אפשר להעביר נתונים כך: באפליקציית MiniMed הרשמית על טלפון אחר, ובאתר סוכרפון להירשם דרך xDrip+ כעוקב CareLink. הנתונים יגיעו לאתר ומשם להורים.\n\nאפשר גם להמשיך בלי חיישן ולחזור לכאן אחר כך.")
+            .setCancelable(false)
+            .setPositiveButton("המשך בלי חיישן", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) { chosenSensor = null; askUpload(); }
+            })
+            .setNegativeButton("חזרה", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) { askSensor(); }
+            })
+            .show();
     }
 
     private void askUpload() {
@@ -168,9 +180,19 @@ public class SukkarLauncherActivity extends Activity {
                 new Act() { @Override public void run() { finishSetup(); } }});
     }
 
+    private String chosenSensor = null;
+
     private void finishSetup() {
         SukkarPrefs.setSensorSetupDone(this, true);
-        openReceiver();
+        if (chosenSensor != null) {
+            tk.glucodata.SukkarSetup.setPendingWizard(chosenSensor);
+            Intent i = new Intent(this, tk.glucodata.MainActivity.class);
+            i.putExtra(tk.glucodata.ui.PendingNavigation.EXTRA_ROUTE, "sensors");
+            startActivity(i);
+            finish();
+        } else {
+            openReceiver();
+        }
     }
 
     private LinearLayout box(String help, EditText... fields) {

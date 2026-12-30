@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ican_cloud_unavailable_title">שרת הכיול של iCan אינו נגיש</string>
+    <string name="ican_cloud_unavailable_channel">מצב ענן הכיול של iCan</string>
+    <string name="ican_calibration_pending">לא ניתן היה להביא את הכיול הייעודי של החיישן (אין רשת או שענן היצרן אינו נגיש). החיישן ממשיך עם הכיול הנוכחי שלו; הקריאות עשויות להיות לא מדויקות עד שהחיבור יצליח והחיישן יתחבר מחדש.</string>
+    <string name="notification_chart_accessibility">היסטוריית הסוכר בשלוש השעות האחרונות</string>
+    <string name="notification_trend_steady">מגמה יציבה</string>
+    <string name="notification_trend_rising">מגמת עלייה</string>
+    <string name="notification_trend_rising_fast">מגמת עלייה מהירה</string>
+    <string name="notification_trend_falling">מגמת ירידה</string>
+    <string name="notification_trend_falling_fast">מגמת ירידה מהירה</string>
+    <string name="wear_clone_source_title">שיבוט מהשעון</string>
+    <string name="wear_clone_source_description">משתף קריאות חיישן מהשעון הזה או מהטלפון המצומד שלו. שיבוט מקומי דורש Wi-Fi בשעון. חלק ממצבי הכיול חוסמים שיתוף. חיישני Dexcom אינם משותפים.</string>
+    <string name="wear_clone_source_qr_private">כל מי שמחזיק בקוד זה יכול לקבל את הקריאות שלך. שמור אותו פרטי.</string>
+    <string name="wear_clone_source_last_contact">קשר אחרון: %1$s</string>
+    <string name="wear_clone_source_error">לא ניתן היה להשלים את הבקשה. נסה שוב.</string>
+    <string name="wear_clone_source_nearby_private">בצע צימוד רק ב-Wi-Fi מהימן.</string>
+</resources>

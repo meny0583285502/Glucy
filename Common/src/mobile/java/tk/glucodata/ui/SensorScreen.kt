@@ -306,6 +306,13 @@ fun SensorScreen(
         if (allowed.isEmpty()) showSensorPicker = false
     }
     val canAddSensor = allowedSensorTypes == null || allowedSensorTypes.isNotEmpty()
+    // The start flow already asked which sensor this is: open its setup straight away, once.
+    LaunchedEffect(Unit) {
+        val wanted = tk.glucodata.SukkarSetup.takePendingWizard()
+        if (wanted != null) {
+            runCatching { openWizard(tk.glucodata.ui.components.SensorType.valueOf(wanted)) }
+        }
+    }
     val requestFullMode = tk.glucodata.ui.restricted.LocalRequestFullMode.current
     val onAddSensor: () -> Unit = {
         // One allowed family: straight to its setup, no picker with a single row.

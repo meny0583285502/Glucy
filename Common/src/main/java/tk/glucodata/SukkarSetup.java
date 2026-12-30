@@ -8,6 +8,17 @@ import tk.glucodata.sukkar.SukkarPrefs;
 public final class SukkarSetup {
     private SukkarSetup() {}
 
+    /** Sensor family chosen in the start flow (LIBRE or DEXCOM); the sensors screen opens its setup once. */
+    private static volatile String pendingWizard;
+
+    public static void setPendingWizard(String w) { pendingWizard = w; }
+
+    public static String takePendingWizard() {
+        String w = pendingWizard;
+        pendingWizard = null;
+        return w;
+    }
+
     public static void applyPending(final Activity act) {
         try {
             String url = SukkarPrefs.pendingUrl(act);

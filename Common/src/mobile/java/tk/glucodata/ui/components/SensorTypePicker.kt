@@ -60,6 +60,8 @@ fun SensorTypePicker(
     onSensorSelected: (SensorType) -> Unit,
     /** Restricted mode's allowed families; null offers every family. */
     allowedTypes: Set<SensorType>? = null,
+    /** Sukkarphone: a grey "in trial" Medtronic row, third in the list. */
+    onMedtronic: (() -> Unit)? = null,
 ) {
     val compact = rememberAdaptiveWindowMetrics().isCompact
     val horizontalPadding = if (compact) 12.dp else 16.dp
@@ -94,10 +96,56 @@ fun SensorTypePicker(
                 )
             }
 
-            items(
-                items = sensorTypeOptions.filter { allowedTypes == null || it.type in allowedTypes },
-                key = { it.type.name }
-            ) { entry ->
+            val visibleOptions = sensorTypeOptions.filter { allowedTypes == null || it.type in allowedTypes }
+            val head = visibleOptions.take(2)
+            val tail = visibleOptions.drop(2)
+            items(items = head, key = { it.type.name }) { entry ->
+                SensorTypeItem(
+                    type = entry.type,
+                    title = stringResource(entry.titleRes),
+                    subtitle = stringResource(entry.subtitleRes),
+                    onClick = {
+                        onSensorSelected(entry.type)
+                        onDismiss()
+                    },
+                    itemVerticalPadding = itemVerticalPadding,
+                    tileSize = tileSize,
+                    itemMinHeight = itemMinHeight,
+                    compact = compact
+                )
+            }
+            if (onMedtronic != null) {
+                item(key = "medtronic") {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = itemMinHeight),
+                        shape = MaterialTheme.shapes.medium,
+                        color = androidx.compose.ui.graphics.Color(0xFF6B7280),
+                        onClick = {
+                            onMedtronic()
+                            onDismiss()
+                        }
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = itemVerticalPadding),
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "Medtronic 780",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = androidx.compose.ui.graphics.Color.White
+                            )
+                            Text(
+                                text = "בהרצה",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = androidx.compose.ui.graphics.Color.White
+                            )
+                        }
+                    }
+                }
+            }
+            items(items = tail, key = { it.type.name }) { entry ->
                 SensorTypeItem(
                     type = entry.type,
                     title = stringResource(entry.titleRes),

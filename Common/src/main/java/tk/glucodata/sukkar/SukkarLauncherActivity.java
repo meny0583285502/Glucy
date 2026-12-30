@@ -135,7 +135,8 @@ public class SukkarLauncherActivity extends Activity {
             startActivity(new Intent(this, SukkarRemoteActivity.class));
             finish();
         } else if (!SukkarPrefs.sensorSetupDone(this)) {
-            askSensor();
+            chosenSensor = "PICKER";
+            finishSetup();
         } else {
             openReceiver();
         }

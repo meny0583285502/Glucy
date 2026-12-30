@@ -263,6 +263,7 @@ fun SensorScreen(
     var showAnytimeWizard by remember { mutableStateOf(false) }
     var showOttaiWizard by remember { mutableStateOf(false) }
     var showMedtrumWizard by remember { mutableStateOf(false) }
+    var showMedtronicInfo by remember { mutableStateOf(false) }
 
     val openWizard: (tk.glucodata.ui.components.SensorType) -> Unit = { type ->
         when (type) {
@@ -309,7 +310,9 @@ fun SensorScreen(
     // The start flow already asked which sensor this is: open its setup straight away, once.
     LaunchedEffect(Unit) {
         val wanted = tk.glucodata.SukkarSetup.takePendingWizard()
-        if (wanted != null) {
+        if (wanted == "PICKER") {
+            showSensorPicker = true
+        } else if (wanted != null) {
             runCatching { openWizard(tk.glucodata.ui.components.SensorType.valueOf(wanted)) }
         }
     }
@@ -329,6 +332,23 @@ fun SensorScreen(
                 openWizard(type)
             },
             allowedTypes = allowedSensorTypes,
+            onMedtronic = { showMedtronicInfo = true },
+        )
+    }
+    if (showMedtronicInfo) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showMedtronicInfo = false },
+            title = { androidx.compose.material3.Text("Medtronic 780 · בהרצה") },
+            text = {
+                androidx.compose.material3.Text(
+                    "החיבור הישיר למשאבת MiniMed דרך בלוטות׳ עדיין לא עובד: המשאבה מתנתקת לפני שלב האימות.\n\nבינתיים אפשר להעביר נתונים כך: באפליקציית MiniMed הרשמית על טלפון אחר, ובאתר סוכרפון להירשם דרך xDrip+ כעוקב CareLink."
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showMedtronicInfo = false }) {
+                    androidx.compose.material3.Text("הבנתי")
+                }
+            }
         )
     }
 

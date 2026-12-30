@@ -39,6 +39,7 @@ jobs:
       # Gesher (Android on Windows) cannot read the shrunk/optimized resources of the
       # release build, so the PC gets a debug build, native x86_64 (no ARM translation).
       - name: Build PC APK for Gesher (debug, x86_64)
+        if: github.event_name == 'workflow_dispatch'
         run: |
           ./gradlew :Common:assembleMobileDebug -PjugglucoAbi=x86_64 --stacktrace
           cp "$(find Common/build/outputs/apk -ipath '*debug*' -name '*.apk' | head -1)" Sukkarphone-PC.apk
@@ -47,11 +48,11 @@ jobs:
           name: Sukkarphone-apk
           path: |
             out/*.apk
-            Sukkarphone-PC.apk
       - name: Publish release "apk"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "סוכרפון לאנדרואיד" --notes "מורידים את Sukkarphone.apk ומתקינים."
-          gh release upload apk Sukkarphone.apk Sukkarphone-PC.apk --clobber
-          gh release edit apk --notes "בנייה $(date -u +%Y-%m-%d\ %H:%M) · לטלפון: Sukkarphone.apk · למחשב (גשר): Sukkarphone-PC.apk"
+          gh release upload apk Sukkarphone.apk --clobber
+          [ -f Sukkarphone-PC.apk ] && gh release upload apk Sukkarphone-PC.apk --clobber || true
+          gh release edit apk --notes "בנייה $(date -u +%Y-%m-%d\ %H:%M) · לטלפון: Sukkarphone.apk"

@@ -5,8 +5,8 @@ import android.content.SharedPreferences;
 
 /** Sukkarphone settings: app mode (sensor / remote) and the followed phone number. */
 public final class SukkarPrefs {
-    public static final String BASE = "https://sukar.morgi.net";
-    public static final String ALT = "https://libre2.meny85502.workers.dev";
+    public static final String BASE = "https://libre2.meny85502.workers.dev";
+    public static final String ALT = "https://sukar.morgi.net";
 
     public static boolean isOurHost(String host) {
         if (host == null) return false;

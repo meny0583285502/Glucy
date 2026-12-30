@@ -194,7 +194,15 @@ public class SukkarAlertService extends Service {
     }
 
     private String get(String path) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(SukkarPrefs.BASE + path).openConnection();
+        try {
+            return get(SukkarPrefs.BASE, path);
+        } catch (Exception first) {
+            return get(SukkarPrefs.ALT, path);
+        }
+    }
+
+    private String get(String base, String path) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(base + path).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(25000);
         c.setRequestProperty("User-Agent", "SukkarphoneApp/1.0");

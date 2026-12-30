@@ -65,16 +65,21 @@ public class SukkarRemoteActivity extends Activity {
                 Uri u = Uri.parse(url);
                 String host = u.getHost();
                 grabPhone(u);
-                if (host != null && host.equals(Uri.parse(SukkarPrefs.BASE).getHost())) return false;
+                if (SukkarPrefs.isOurHost(host)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) {}
                 return true;
             }
             @Override public void onPageStarted(WebView v, String url, Bitmap f) { failed = false; grabPhone(Uri.parse(url)); }
             @Override public void doUpdateVisitedHistory(WebView v, String url, boolean r) { grabPhone(Uri.parse(url)); }
             @Override public void onReceivedError(WebView v, int code, String desc, String url) {
-                if (url != null && url.startsWith(SukkarPrefs.BASE)) {
+                if (url != null && (url.startsWith(SukkarPrefs.BASE) || url.startsWith(SukkarPrefs.ALT))) {
+                    if (url.startsWith(SukkarPrefs.BASE) && !triedAlt) {
+                        triedAlt = true;
+                        v.loadUrl(SukkarPrefs.ALT + url.substring(SukkarPrefs.BASE.length()));
+                        return;
+                    }
                     failed = true;
-                    v.loadData("<html dir='rtl'><meta name='viewport' content='width=device-width'><body style='font-family:sans-serif;text-align:center;padding:40px;background:#0f172a;color:#fff'><h2>אין חיבור לאינטרנט</h2><p>בדוק את החיבור ולחץ על הכפתור</p><button style='font-size:20px;padding:12px 28px' onclick='location.href=\"" + SukkarPrefs.BASE + "\"'>נסה שוב</button></body></html>", "text/html; charset=utf-8", "UTF-8");
+                    v.loadData("<html dir='rtl'><meta name='viewport' content='width=device-width'><body style='font-family:sans-serif;text-align:center;padding:40px;background:#0f172a;color:#fff'><h2>לא ניתן לפתוח את האתר</h2><p>ייתכן שאין חיבור לאינטרנט, או שהאתר חסום בסינון. בדוק ונסה שוב.</p><button style='font-size:20px;padding:12px 28px' onclick='location.href=\"" + SukkarPrefs.BASE + "\"'>נסה שוב</button></body></html>", "text/html; charset=utf-8", "UTF-8");
                 }
             }
         });
@@ -124,10 +129,12 @@ public class SukkarRemoteActivity extends Activity {
         }).show();
     }
 
+    private boolean triedAlt = false;
+
     private void grabPhone(Uri u) {
         try {
             String host = u.getHost();
-            if (host == null || !host.equals(Uri.parse(SukkarPrefs.BASE).getHost())) return;
+            if (!SukkarPrefs.isOurHost(host)) return;
             String p = u.getQueryParameter("phone");
             if (p == null) return;
             p = p.replaceAll("[^0-9]", "");

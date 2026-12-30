@@ -5,7 +5,13 @@ import android.content.SharedPreferences;
 
 /** Sukkarphone settings: app mode (sensor / remote) and the followed phone number. */
 public final class SukkarPrefs {
-    public static final String BASE = "https://libre2.meny85502.workers.dev";
+    public static final String BASE = "https://sukar.morgi.net";
+    public static final String ALT = "https://libre2.meny85502.workers.dev";
+
+    public static boolean isOurHost(String host) {
+        if (host == null) return false;
+        return host.equals(android.net.Uri.parse(BASE).getHost()) || host.equals(android.net.Uri.parse(ALT).getHost());
+    }
     public static final String MODE_SENSOR = "sensor";
     public static final String MODE_REMOTE = "remote";
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences("sukkarphone", Context.MODE_PRIVATE); }

@@ -98,11 +98,36 @@
             android:stateNotNeeded="true"
             android:windowSoftInputMode="stateHidden|adjustPan">
             <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Sukkarphone: first-run choice (parents / sensor) and the remote viewer -->
+        <activity
+            android:name="tk.glucodata.sukkar.SukkarLauncherActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+            <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="tk.glucodata.sukkar.SukkarRemoteActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name="tk.glucodata.sukkar.SukkarAlertService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Polls the Sukkarphone server and notifies about low or high glucose of the followed person" />
+        </service>
 
         <activity
             android:name=".SensorTagReceiverActivity"

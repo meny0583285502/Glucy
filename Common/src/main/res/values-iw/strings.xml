@@ -992,7 +992,6 @@
     <string name="status_invalid_glucose_from_sensor">ערך סוכר לא תקין מהחיישן</string>
     <string name="select_sensor_type">בחירת סוג חיישן</string>
     <string name="choose_theme">בחירת ערכת נושא</string>
-    <string name="dexcom_sensor_desc">G7, ONE+, Flex</string>
     <string name="dexcom_15_day_models">%1$s (G7 / Flex)</string>
     <string name="medtrum_sensor_desc">הזן את המספר הסידורי המודפס על המשדר (הקסדצימלי)</string>
     <string name="medtrum_setup_saved_title">החיישן נשמר</string>

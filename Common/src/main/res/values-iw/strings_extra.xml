@@ -15,4 +15,26 @@
     <string name="wear_clone_source_last_contact">קשר אחרון: %1$s</string>
     <string name="wear_clone_source_error">לא ניתן היה להשלים את הבקשה. נסה שוב.</string>
     <string name="wear_clone_source_nearby_private">בצע צימוד רק ב-Wi-Fi מהימן.</string>
+    <string name="libre_sensor">ליברה (FreeStyle Libre)</string>
+    <string name="libre_sensor_desc">דגמים 2, 2 Plus, 3, 3 Plus</string>
+    <string name="dexcom_sensor">דקסקום (Dexcom)</string>
+    <string name="dexcom_sensor_desc">דגמים G7, ONE+, Flex</string>
+    <string name="sibionics_sensor">סיביוניקס (Sibionics)</string>
+    <string name="sibionics_sensor_desc">דגמים GS1, Sibionics 2, Hematonix</string>
+    <string name="aidex_sensor">איידקס / לינקס (AiDEX / LinX)</string>
+    <string name="aidex_sensor_desc">דגמים X, Vista, Smart, Lumi</string>
+    <string name="ottai_sensor">אוטאי / סיאי (Ottai / Syai)</string>
+    <string name="ottai_sensor_desc">דגמים M8, X1</string>
+    <string name="medtrum_sensor">מדטרום (Medtrum TouchCare)</string>
+    <string name="medtrum_sensor_models">דגם Nano MD3658</string>
+    <string name="icanhealth_sensor">סינוקר iCan (Sinocare)</string>
+    <string name="icanhealth_sensor_desc">דגמים i3, i6</string>
+    <string name="anytime_sensor">יובל אניטיים (Yuwell Anytime)</string>
+    <string name="anytime_sensor_desc">דגמים CT3, CT4, CT5</string>
+    <string name="accuchek_sensor">אקו-צ׳ק (Accu-Chek)</string>
+    <string name="accuchek_sensor_desc">דגם SmartGuide</string>
+    <string name="caresens_air_sensor">קייר-סנס (CareSens)</string>
+    <string name="caresens_air_sensor_desc">דגם Air</string>
+    <string name="mq_sensor">MQ / גלוטק (Glutec)</string>
+    <string name="mq_sensor_desc">דגמים RGMS-30, V3</string>
 </resources>

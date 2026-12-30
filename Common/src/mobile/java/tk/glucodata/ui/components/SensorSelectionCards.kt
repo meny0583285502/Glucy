@@ -51,7 +51,8 @@ fun SensorSelectionCards(
             verticalArrangement = Arrangement.spacedBy(cardGap) // Generous spacing (M3 Expressive)
         ) {
 
-            sensorTypeOptions.filter { allowedTypes == null || it.type in allowedTypes }.forEach { option ->
+            sensorTypeOptions.filter { allowedTypes == null || it.type in allowedTypes }.forEachIndexed { index, option ->
+                if (index == 2) MedtronicCard()
                 SensorCard(
                     type = option.type,
                     title = stringResource(option.titleRes),
@@ -62,6 +63,23 @@ fun SensorSelectionCards(
                     compact = compact
                 )
             }
+        }
+    }
+}
+
+/** Sukkarphone: grey "in trial" Medtronic 780 row, opens the embedded pump reader. */
+@Composable
+private fun MedtronicCard() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Surface(
+        onClick = { runCatching { ctx.startActivity(android.content.Intent(ctx, il.pumpreader.MainActivity::class.java)) } },
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = androidx.compose.ui.graphics.Color(0xFF6B7280)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Text("Medtronic 780", style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
+            Text("בהרצה", style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color.White)
         }
     }
 }

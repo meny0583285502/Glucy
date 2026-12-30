@@ -556,6 +556,7 @@ public class MainActivity extends AppCompatActivity implements NfcAdapter.Reader
             LegacyScreensAccess.get().openMenus(this);
 
         initComposeUI();
+        getWindow().getDecorView().post(() -> SukkarSetup.maybeAsk(MainActivity.this));
 
         // var gestureListener= new Layout.ScrollListener(); mGestureDetector = new
         // GestureDetector(this, gestureListener);

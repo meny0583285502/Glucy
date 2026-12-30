@@ -264,6 +264,7 @@ fun SensorScreen(
     var showOttaiWizard by remember { mutableStateOf(false) }
     var showMedtrumWizard by remember { mutableStateOf(false) }
     var showMedtronicInfo by remember { mutableStateOf(false) }
+    val medtronicContext = androidx.compose.ui.platform.LocalContext.current
 
     val openWizard: (tk.glucodata.ui.components.SensorType) -> Unit = { type ->
         when (type) {
@@ -341,12 +342,20 @@ fun SensorScreen(
             title = { androidx.compose.material3.Text("Medtronic 780 · בהרצה") },
             text = {
                 androidx.compose.material3.Text(
-                    "החיבור הישיר למשאבת MiniMed דרך בלוטות׳ עדיין לא עובד: המשאבה מתנתקת לפני שלב האימות.\n\nבינתיים אפשר להעביר נתונים כך: באפליקציית MiniMed הרשמית על טלפון אחר, ובאתר סוכרפון להירשם דרך xDrip+ כעוקב CareLink."
+                    "קורא משאבת MiniMed 780G: קריאה בלבד, ניסיוני ובהרצה. הצימוד הישיר עם המשאבה עדיין לא נוסה בהצלחה, ויכול להיכשל בשלב האימות.\n\nחלופה שעובדת: באפליקציית MiniMed הרשמית על טלפון אחר, ובאתר סוכרפון להירשם דרך xDrip+ כעוקב CareLink."
                 )
             },
             confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    showMedtronicInfo = false
+                    runCatching { medtronicContext.startActivity(android.content.Intent(medtronicContext, il.pumpreader.MainActivity::class.java)) }
+                }) {
+                    androidx.compose.material3.Text("פתח את קורא המשאבה")
+                }
+            },
+            dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { showMedtronicInfo = false }) {
-                    androidx.compose.material3.Text("הבנתי")
+                    androidx.compose.material3.Text("סגור")
                 }
             }
         )

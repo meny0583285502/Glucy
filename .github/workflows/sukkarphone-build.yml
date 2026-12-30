@@ -18,6 +18,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Cache Android NDK and CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk
+            /usr/local/lib/android/sdk/cmake
+          key: android-ndk-${{ hashFiles('scripts/dist/install-sdk.sh') }}
       - name: Install NDK and CMake
         run: scripts/dist/install-sdk.sh
       - uses: gradle/actions/setup-gradle@v6

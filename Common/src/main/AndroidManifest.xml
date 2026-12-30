@@ -103,6 +103,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name="il.pumpreader.MainActivity" android:exported="false" android:label="Medtronic 780" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <service android:name="il.pumpreader.PumpService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <!-- Sukkarphone: first-run choice (parents / sensor) and the remote viewer -->
         <activity
             android:name="tk.glucodata.sukkar.SukkarLauncherActivity"

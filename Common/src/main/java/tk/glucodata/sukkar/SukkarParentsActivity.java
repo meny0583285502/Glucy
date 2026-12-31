@@ -289,8 +289,8 @@ public class SukkarParentsActivity extends Activity {
     }
 
     // ---------- lifecycle / refresh ----------
-    @Override protected void onResume() { super.onResume(); alive = true; h.removeCallbacks(tick); h.post(tick); }
-    @Override protected void onPause() { super.onPause(); alive = false; h.removeCallbacks(tick); }
+    @Override protected void onResume() { super.onResume(); alive = true; h.removeCallbacks(tick); h.post(tick); h.removeCallbacks(agoTick); h.postDelayed(agoTick, 20000); }
+    @Override protected void onPause() { super.onPause(); alive = false; h.removeCallbacks(tick); h.removeCallbacks(agoTick); }
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -328,6 +328,7 @@ public class SukkarParentsActivity extends Activity {
 
     private void renderReadings(JSONArray devs, JSONObject[] res) {
         cards.removeAllViews();
+        agoViews.clear(); agoTs.clear();
         int n = devs.length();
         if (n == 0) { text(cards, "אין כרגע חשבון מחובר למספר הזה. אפשר לחבר חשבון חדש דרך האתר של סוכרפון.", 16, TEXT); updated.setText(""); return; }
         boolean problem = false;
@@ -353,6 +354,8 @@ public class SukkarParentsActivity extends Activity {
                 continue;
             }
             int high = alertHighV, low = alertLowV;
+            addHero(rd, high, low);
+            if (rd.length() > 1) { TextView lt = text(cards, "מדידות אחרונות", 13, MUTED); lt.setPadding(dp(4), dp(6), 0, dp(4)); }
             for (int i = 0; i < rd.length(); i++) {
                 JSONObject x = rd.optJSONObject(i);
                 if (x == null) continue;
@@ -375,6 +378,56 @@ public class SukkarParentsActivity extends Activity {
             }
         }
         updated.setText(problem ? "חלק מהנתונים לא זמינים" : "עודכן: " + new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));
+    }
+
+    private final java.util.ArrayList<TextView> agoViews = new java.util.ArrayList<TextView>();
+    private final java.util.ArrayList<Long> agoTs = new java.util.ArrayList<Long>();
+    private final Runnable agoTick = new Runnable() {
+        @Override public void run() {
+            if (!alive) return;
+            for (int i = 0; i < agoViews.size(); i++) agoViews.get(i).setText(SukkarHeroView.agoText(agoTs.get(i)));
+            h.postDelayed(this, 20000);
+        }
+    };
+
+    /** Big circle with value + trend arrow + "updated X ago" for the newest reading. */
+    private void addHero(JSONArray rd, int high, int low) {
+        JSONObject a = rd.optJSONObject(0);
+        if (a == null) return;
+        double v = a.optDouble("value", 0);
+        long ts = a.optLong("ts", 0);
+        boolean old = ts > 0 && System.currentTimeMillis() - ts > 20 * 60000L;
+        double rate = Double.NaN, delta = 0; int mins = 0;
+        if (ts > 0 && !old) {
+            double bestGap = 1e9;
+            for (int i = 1; i < rd.length(); i++) {
+                JSONObject x = rd.optJSONObject(i);
+                if (x == null || x.optLong("ts", 0) <= 0) continue;
+                double diff = (ts - x.optLong("ts", 0)) / 60000.0;
+                if (diff < 7 || diff > 30) continue;
+                double gap = Math.abs(diff - 15);
+                if (gap < bestGap) { bestGap = gap; delta = v - x.optDouble("value", v); mins = (int) Math.round(diff); rate = delta / diff; }
+            }
+        }
+        boolean alert = v > high || v < low;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(0, dp(6), 0, dp(18));
+        SukkarHeroView hv = new SukkarHeroView(this);
+        hv.set((int) Math.round(v), colorFor(v), rate, old, alert);
+        box.addView(hv);
+        TextView ago = text(box, ts > 0 ? SukkarHeroView.agoText(ts) : "עודכן " + a.optString("ago", ""), 20, TEXT);
+        ago.setGravity(Gravity.CENTER);
+        ago.setTypeface(null, android.graphics.Typeface.BOLD);
+        ago.setPadding(0, dp(14), 0, 0);
+        if (ts > 0) { agoViews.add(ago); agoTs.add(ts); }
+        String sub;
+        if (!Double.isNaN(rate)) sub = SukkarHeroView.title(rate) + " (" + (delta > 0 ? "+" : (delta < 0 ? "−" : "")) + Math.round(Math.abs(delta)) + " ב-" + mins + " דקות)";
+        else if (old) sub = "המדידה האחרונה ישנה, אין מגמה";
+        else sub = a.optString("time", "").length() > 0 ? "שעת מדידה " + a.optString("time", "") : "";
+        if (sub.length() > 0) { TextView st = text(box, sub, 15, MUTED); st.setGravity(Gravity.CENTER); }
+        cards.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private int alertHighV = 250, alertLowV = 60;

@@ -142,13 +142,15 @@ public class SukkarAlertService extends Service {
         if (!SukkarPrefs.alerts(this)) return;
         String who = label.length() > 0 ? " (" + label + ")" : "";
         if (ts > 0 && now - ts > 25 * 60000L) {
+            // One notice per outage: nothing more until a fresh reading arrives (no sensor connected must not nag).
             Long ls = lastStaleAt.get(idx);
-            if (ls == null || now - ls > 60 * 60000L) {
+            if (ls == null) {
                 lastStaleAt.put(idx, now);
                 alert(7100 + idx, "אין מדידה חדשה" + who, "המדידה האחרונה: " + v + " " + ago, false);
             }
             return;
         }
+        lastStaleAt.remove(idx);
         String kind = v <= low ? "low" : (v >= high ? "high" : "ok");
         if (kind.equals("ok")) { lastAlertKind.remove(idx); return; }
         Long last = lastAlertAt.get(idx);

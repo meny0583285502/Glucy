@@ -72,9 +72,9 @@ public class SukkarHeroView extends View {
     private void drawArrow(Canvas c, float cx, float cy, float sz) {
         double ab = Math.abs(rate);
         float ang; boolean dbl = false;
-        if (ab < 0.5) ang = 90;
-        else if (ab < 1) ang = rate > 0 ? 45 : 135;
-        else if (ab < 2.5) ang = rate > 0 ? 0 : 180;
+        if (ab < 1) ang = 90;
+        else if (ab < 2) ang = rate > 0 ? 45 : 135;
+        else if (ab < 3) ang = rate > 0 ? 0 : 180;
         else { ang = rate > 0 ? 0 : 180; dbl = true; }
         float k = sz / 48f;
         line.setStrokeWidth(5 * k);
@@ -95,9 +95,9 @@ public class SukkarHeroView extends View {
     public static String title(double rate) {
         double ab = Math.abs(rate);
         boolean up = rate > 0;
-        if (ab < 0.5) return "יציב";
-        if (ab < 1) return up ? "עולה לאט" : "יורד לאט";
-        if (ab < 2.5) return up ? "עולה" : "יורד";
+        if (ab < 1) return "יציב";
+        if (ab < 2) return up ? "עולה לאט" : "יורד לאט";
+        if (ab < 3) return up ? "עולה" : "יורד";
         return up ? "עולה מהר" : "יורד מהר";
     }
 

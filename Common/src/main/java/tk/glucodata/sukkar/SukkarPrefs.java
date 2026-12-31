@@ -15,6 +15,8 @@ public final class SukkarPrefs {
     public static final String MODE_SENSOR = "sensor";
     public static final String MODE_REMOTE = "remote";
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences("sukkarphone", Context.MODE_PRIVATE); }
+    public static String str(Context c, String k) { return sp(c).getString(k, ""); }
+    public static void putStr(Context c, String k, String v) { sp(c).edit().putString(k, v).apply(); }
     public static String mode(Context c) { return sp(c).getString("mode", ""); }
     public static void setMode(Context c, String m) { sp(c).edit().putString("mode", m).apply(); }
     public static String phone(Context c) { return sp(c).getString("phone", ""); }

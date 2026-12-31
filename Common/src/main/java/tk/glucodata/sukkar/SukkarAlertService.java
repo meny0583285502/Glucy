@@ -140,6 +140,7 @@ public class SukkarAlertService extends Service {
 
     private void check(int idx, String label, int v, String ago, long ts, long now) {
         if (!SukkarPrefs.alerts(this)) return;
+        if (SukkarPrefs.snoozed(this)) return; // user snoozed alerts
         String who = label.length() > 0 ? " (" + label + ")" : "";
         if (ts > 0 && now - ts > 25 * 60000L) {
             // One notice per outage: nothing more until a fresh reading arrives (no sensor connected must not nag).

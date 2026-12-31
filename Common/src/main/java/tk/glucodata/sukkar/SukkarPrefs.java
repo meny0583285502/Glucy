@@ -22,6 +22,9 @@ public final class SukkarPrefs {
     public static String phone(Context c) { return sp(c).getString("phone", ""); }
     public static void setPhone(Context c, String p) { sp(c).edit().putString("phone", p).apply(); }
     public static boolean alerts(Context c) { return sp(c).getBoolean("alerts", true); }
+    public static long snoozeUntil(Context c) { return sp(c).getLong("snoozeUntil", 0L); }
+    public static void setSnoozeUntil(Context c, long t) { sp(c).edit().putLong("snoozeUntil", t).apply(); }
+    public static boolean snoozed(Context c) { return snoozeUntil(c) > System.currentTimeMillis(); }
     public static boolean askedBattery(Context c) { return sp(c).getBoolean("askedBattery", false); }
     public static void setAskedBattery(Context c) { sp(c).edit().putBoolean("askedBattery", true).apply(); }
     public static boolean sensorSetupDone(Context c) { return sp(c).getBoolean("sensorSetupDone", false); }

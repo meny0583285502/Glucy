@@ -206,7 +206,52 @@ public class SukkarParentsActivity extends Activity {
         return content;
     }
 
+    private TextView snoozeMsg;
+
+    private void refreshSnooze() {
+        if (snoozeMsg == null) return;
+        long u = SukkarPrefs.snoozeUntil(this);
+        if (u > System.currentTimeMillis()) {
+            snoozeMsg.setText("ההתראות והצליל מושתקים עד " + new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date(u)));
+            snoozeMsg.setTextColor(Color.parseColor("#fbbf24"));
+        } else {
+            snoozeMsg.setText("ההתראות פעילות");
+            snoozeMsg.setTextColor(MUTED);
+        }
+    }
+
+    private void snoozeRow(ViewGroup p, String[] labels, final int[] mins) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < labels.length; i++) {
+            final int m = mins[i];
+            Button b = new Button(this);
+            b.setText(labels[i]); b.setTextColor(ON); b.setAllCaps(false); b.setTypeface(null, android.graphics.Typeface.BOLD);
+            box(b, true);
+            b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+                SukkarPrefs.setSnoozeUntil(SukkarParentsActivity.this, System.currentTimeMillis() + m * 60000L);
+                refreshSnooze();
+            } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMargins(dp(3), dp(6), dp(3), dp(2));
+            row.addView(b, lp);
+        }
+        p.addView(row);
+    }
+
     private void buildSections() {
+        // snooze alerts
+        LinearLayout sn = section("השתקת התראות", true);
+        snoozeMsg = text(sn, "", 14, MUTED);
+        snoozeRow(sn, new String[]{"15 דקות", "30 דקות", "שעה"}, new int[]{15, 30, 60});
+        snoozeRow(sn, new String[]{"שעתיים", "4 שעות", "8 שעות"}, new int[]{120, 240, 480});
+        button(sn, "הפעלת התראות עכשיו", new View.OnClickListener() { @Override public void onClick(View v) {
+            SukkarPrefs.setSnoozeUntil(SukkarParentsActivity.this, 0L);
+            refreshSnooze();
+        } });
+        text(sn, "משתיק את ההתראות וצליל ההתראה באפליקציה הזו. צינתוקים בטלפון מהמערכת הקולית לא מושפעים.", 12, MUTED);
+        refreshSnooze();
+
         // alerts
         LinearLayout a = section("ניהול התראות (צינתוק)", true);
         alertEnabled = check(a, "שלחו צינתוק כשהערך חורג");
@@ -363,7 +408,7 @@ public class SukkarParentsActivity extends Activity {
                 boolean alert = i == 0 && (v > high || v < low);
                 if (alert) {
                     String key = k + ":" + Math.round(v) + "@" + x.optString("time", "");
-                    if (!key.equals(lastBeepKey)) { lastBeepKey = key; if (sound) beep(); }
+                    if (!key.equals(lastBeepKey)) { lastBeepKey = key; if (sound && !SukkarPrefs.snoozed(this)) beep(); }
                 }
                 LinearLayout c = card(cards, alert ? Color.parseColor("#ef4444") : colorFor(v));
                 LinearLayout row = new LinearLayout(this);
@@ -386,6 +431,7 @@ public class SukkarParentsActivity extends Activity {
         @Override public void run() {
             if (!alive) return;
             for (int i = 0; i < agoViews.size(); i++) agoViews.get(i).setText(SukkarHeroView.agoText(agoTs.get(i)));
+            refreshSnooze();
             h.postDelayed(this, 20000);
         }
     };

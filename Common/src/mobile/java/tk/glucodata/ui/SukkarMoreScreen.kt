@@ -10,6 +10,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import tk.glucodata.alerts.AlertType
+import tk.glucodata.alerts.SnoozeManager
+import java.text.SimpleDateFormat
+import java.util.Date
 
 /** Sukkarphone: always-reachable page with the Medtronic reader (in trial) and the app update link. */
 @Composable
@@ -24,6 +29,41 @@ fun SukkarMoreScreen() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("סוכרפון", style = MaterialTheme.typography.headlineSmall)
+
+        var tick by remember { mutableStateOf(0) }
+        LaunchedEffect(Unit) { while (true) { delay(20000); tick++ } }
+        val snoozeUntil = remember(tick) { SnoozeManager.getAllActiveSnoozes().maxOfOrNull { it.snoozeUntilMillis } ?: 0L }
+        val snoozeTypes = AlertType.entries.filter { !AlertType.isLegacyOnlyId(it.id) }
+        val doSnooze: (Int) -> Unit = { m ->
+            snoozeTypes.forEach { SnoozeManager.snooze(it, m) }
+            tick++
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("השתקת התראות", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (snoozeUntil > System.currentTimeMillis())
+                        "ההתראות מושתקות עד " + SimpleDateFormat("HH:mm").format(Date(snoozeUntil))
+                    else "ההתראות פעילות"
+                )
+                listOf(
+                    listOf("15 דקות" to 15, "30 דקות" to 30, "שעה" to 60),
+                    listOf("שעתיים" to 120, "4 שעות" to 240, "8 שעות" to 480)
+                ).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (label, m) ->
+                            Button(
+                                onClick = { doSnooze(m) },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                            ) { Text(label) }
+                        }
+                    }
+                }
+                Button(onClick = { SnoozeManager.clearAll(); tick++ }) { Text("הפעלת התראות עכשיו") }
+                Text("משתיק את כל התראות הסוכר, כולל סוכר נמוך מאוד. אפשר להפעיל בכל רגע.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

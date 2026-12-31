@@ -160,10 +160,12 @@ public class SukkarAuthActivity extends Activity {
         }
         form.addView(row);
         field("name", "שם מלא", NAME);
+        field("label", "שם האדם שעוקבים אחריו (יוקרא בטלפון, לא חובה)", NAME).setHint("לדוגמה: מיכל");
         if (source.equals("libre")) {
             field("email", "מייל של חשבון LibreLinkUp", EMAIL);
             field("password", "סיסמה", PASS);
-            field("dob", "תאריך לידה (אופציונלי, שנה-חודש-יום)", TEXT);
+            hint("חשבון חדש: ליברה דורשת סיסמה של לפחות 12 תווים, עם אותיות וספרות, בלי רצף של 4 תווים (כמו 1234), ובלי שם פרטי, שם משפחה, חלק מהמייל או המילים libre / freestyle / linkup. מי שכבר יש לו חשבון: הסיסמה הקיימת שלו.");
+            field("dob", "תאריך לידה (נדרש רק אם החשבון עדיין לא רשום ב-LibreView), שנה-חודש-יום", TEXT);
         } else if (source.equals("dexcom")) {
             field("dxUser", "שם משתמש של Dexcom", TEXT);
             field("dxPass", "סיסמה של Dexcom", PASS);
@@ -191,10 +193,30 @@ public class SukkarAuthActivity extends Activity {
             field("mtEmail", "מייל ליצירת קשר", EMAIL);
         }
         field("phone", "מספר טלפון (איתו תשמעו את הערכים ותיכנסו)", PHONE);
-        phoneAlert = box("אפשר להתקשר אליי (צינתוק) כשהערך חורג", true);
-        report = box("שלחו לי דוח חודשי למייל", false);
+        phoneAlert = box("אני מאשר/ת קבלת התראה טלפונית אוטומטית (צינתוק) למספר שהזנתי, אם הערך יעלה מעל 250 או ירד מתחת ל-60 (אפשר לשנות את הגבולות בדשבורד)", false);
+        report = box("אני מאשר/ת קבלת דוח חודשי למייל (נשלח ב-1 לכל חודש על החודש הקודם). נדרשת כתובת מייל.", false);
         if (source.equals("nightscout")) insulin = box("הצג נתוני הזרקה (בולוס)", false);
         action("הרשמה", new View.OnClickListener() { @Override public void onClick(View v) { join(); } });
+        if (source.equals("libre")) hint("אם החשבון כבר אישר את הזמנת המעקב דרך אפליקציית LibreLinkUp, ההרשמה תתחבר מיד. אם החשבון עוד לא קיים ב-LibreView, המערכת תרשום אותו אוטומטית ותשלח מייל אימות, וברגע שתאשרו אותו בתיבת הדואר החיבור יושלם לבד (בלי ללחוץ שוב על הרשמה).");
+        final String gpath = source.equals("libre") ? "/guide" : source + "-guide";
+        Button gb = new Button(this);
+        gb.setText("מדריך התחברות (נפתח בדפדפן)");
+        gb.setAllCaps(false); gb.setTextColor(Color.WHITE);
+        paint(gb, false);
+        final String gu = gpath.startsWith("/") ? gpath : "/" + gpath;
+        gb.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SukkarPrefs.BASE + gu))); } catch (Exception e) { msg.setText("לא נמצא דפדפן במכשיר"); }
+        } });
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        glp.setMargins(0, dp(10), 0, 0);
+        form.addView(gb, glp);
+    }
+
+    private void hint(String t) {
+        TextView tv = new TextView(this);
+        tv.setText(t); tv.setTextColor(MUTED); tv.setTextSize(12);
+        tv.setPadding(0, dp(4), 0, dp(4));
+        form.addView(tv);
     }
 
     private void action(String t, View.OnClickListener l) {

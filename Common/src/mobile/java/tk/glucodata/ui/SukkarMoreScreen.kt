@@ -23,7 +23,21 @@ fun SukkarMoreScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Medtronic 780 ועדכון", style = MaterialTheme.typography.headlineSmall)
+        Text("סוכרפון", style = MaterialTheme.typography.headlineSmall)
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("מצב ואתר", style = MaterialTheme.typography.titleMedium)
+                Button(onClick = {
+                    runCatching { context.startActivity(Intent(context, tk.glucodata.sukkar.SukkarRemoteActivity::class.java)) }
+                }) { Text("עמוד ראשי של סוכרפון") }
+                Button(onClick = {
+                    var c: android.content.Context = context
+                    while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+                    (c as? android.app.Activity)?.let { tk.glucodata.sukkar.SukkarLauncherActivity.chooseAgain(it) }
+                }) { Text("החלפת מצב (הורים / חיישן)") }
+            }
+        }
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

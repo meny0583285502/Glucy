@@ -40,12 +40,6 @@ public class SukkarParentsActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (SukkarPrefs.phone(this).length() == 0) {
-            // Not registered yet: the site handles the sign-up and remembers the number.
-            startActivity(new Intent(this, SukkarRemoteActivity.class));
-            finish();
-            return;
-        }
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#0f172a"));
@@ -82,7 +76,43 @@ public class SukkarParentsActivity extends Activity {
         sv.addView(body);
         root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
-        SukkarAlertService.start(this);
+        if (SukkarPrefs.phone(this).length() == 0) askPhone(""); else SukkarAlertService.start(this);
+    }
+
+    /** Native sign-in: just the phone number the child's account is registered under. */
+    private void askPhone(String error) {
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        et.setHint("מספר הטלפון הרשום");
+        et.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("כניסה לסוכרפון")
+            .setMessage(error.length() > 0 ? error : "הקלד את מספר הטלפון שאיתו נרשמת בסוכרפון")
+            .setView(et).setCancelable(false);
+        b.setPositiveButton("כניסה", new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface d, int w) {
+                final String p = et.getText().toString().replaceAll("[^0-9]", "");
+                if (p.length() < 7) { askPhone("מספר לא תקין"); return; }
+                new Thread(new Runnable() { @Override public void run() {
+                    String err = null;
+                    try {
+                        JSONObject j = new JSONObject(get("/devices?phone=" + p));
+                        JSONArray a = j.optJSONArray("devices");
+                        if (a == null || a.length() == 0) err = "המספר לא נמצא במערכת";
+                    } catch (Exception e) { err = "לא ניתן להתחבר: " + e.getMessage(); }
+                    final String fe = err;
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        if (fe != null) { askPhone(fe); return; }
+                        SukkarPrefs.setPhone(SukkarParentsActivity.this, p);
+                        SukkarAlertService.start(SukkarParentsActivity.this);
+                        h.removeCallbacks(tick); h.post(tick);
+                    } });
+                } }).start();
+            }
+        });
+        b.setNegativeButton("החלפת מצב", new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface d, int w) { SukkarLauncherActivity.chooseAgain(SukkarParentsActivity.this); finish(); }
+        });
+        b.show();
     }
 
     @Override protected void onResume() { super.onResume(); alive = true; h.removeCallbacks(tick); h.post(tick); }
@@ -229,8 +259,7 @@ public class SukkarParentsActivity extends Activity {
                 if (which == 0) {
                     SukkarPrefs.setPhone(SukkarParentsActivity.this, "");
                     stopService(new Intent(SukkarParentsActivity.this, SukkarAlertService.class));
-                    startActivity(new Intent(SukkarParentsActivity.this, SukkarRemoteActivity.class));
-                    finish();
+                    askPhone("");
                 } else if (which == 1) {
                     stopService(new Intent(SukkarParentsActivity.this, SukkarAlertService.class));
                     SukkarLauncherActivity.chooseAgain(SukkarParentsActivity.this);

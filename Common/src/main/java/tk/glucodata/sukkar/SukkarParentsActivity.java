@@ -103,7 +103,7 @@ public class SukkarParentsActivity extends Activity {
         body.addView(sections);
         buildSections();
         setContentView(root);
-        if (phone().length() == 0) askPhone(""); else { SukkarAlertService.start(this); loadAll(); }
+        if (phone().length() == 0) openAuth(); else { SukkarAlertService.start(this); loadAll(); }
     }
 
     // ---------- small view helpers ----------
@@ -484,7 +484,19 @@ public class SukkarParentsActivity extends Activity {
         }).setNegativeButton("ביטול", null).show();
     }
 
-    /** Native sign-in: just the phone number the account is registered under. */
+    private void openAuth() {
+        startActivityForResult(new Intent(this, SukkarAuthActivity.class), 77);
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 77) {
+            if (res == RESULT_OK && phone().length() > 0) { SukkarAlertService.start(this); loadAll(); }
+            else finish();
+        }
+    }
+
+    /** Old phone-only dialog, kept unused. */
     private void askPhone(String error) {
         final EditText et = new EditText(this);
         et.setInputType(InputType.TYPE_CLASS_PHONE);
@@ -527,7 +539,7 @@ public class SukkarParentsActivity extends Activity {
                     SukkarPrefs.setPhone(SukkarParentsActivity.this, "");
                     stopService(new Intent(SukkarParentsActivity.this, SukkarAlertService.class));
                     cards.removeAllViews();
-                    askPhone("");
+                    openAuth();
                 } else if (which == 2) {
                     stopService(new Intent(SukkarParentsActivity.this, SukkarAlertService.class));
                     SukkarLauncherActivity.chooseAgain(SukkarParentsActivity.this);

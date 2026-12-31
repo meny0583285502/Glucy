@@ -179,7 +179,7 @@ public class SukkarAlertService extends Service {
     }
 
     private PendingIntent open() {
-        return PendingIntent.getActivity(this, 0, new Intent(this, SukkarRemoteActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return PendingIntent.getActivity(this, 0, new Intent(this, SukkarParentsActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private Notification ongoing(String text) {

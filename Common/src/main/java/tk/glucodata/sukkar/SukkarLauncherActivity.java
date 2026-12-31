@@ -132,7 +132,7 @@ public class SukkarLauncherActivity extends Activity {
 
     private void go(String mode) {
         if (SukkarPrefs.MODE_REMOTE.equals(mode)) {
-            startActivity(new Intent(this, SukkarRemoteActivity.class));
+            startActivity(new Intent(this, SukkarParentsActivity.class));
             finish();
         } else if (!SukkarPrefs.sensorSetupDone(this)) {
             chosenSensor = "PICKER";

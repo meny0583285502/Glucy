@@ -186,9 +186,7 @@ public class SukkarLauncherActivity extends Activity {
     private void finishSetup() {
         SukkarPrefs.setSensorSetupDone(this, true);
         if (chosenSensor != null) {
-            tk.glucodata.SukkarSetup.setPendingWizard(chosenSensor);
             Intent i = new Intent(this, tk.glucodata.MainActivity.class);
-            i.putExtra(tk.glucodata.ui.PendingNavigation.EXTRA_ROUTE, "sensors");
             startActivity(i);
             finish();
         } else {

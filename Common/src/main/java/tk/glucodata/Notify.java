@@ -5814,8 +5814,30 @@ public class Notify {
         return makeRestoreStatusNotification(message, null);
     }
 
+    /** Sukkarphone: silent, minimal-importance channel for the idle "no sensors connected" status,
+     *  so it never pops up as a heads-up/alert each time the status is refreshed. */
+    private static final String CHANNEL_IDLE = "SUKKAR_IDLE";
+    private String idleChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && notificationManager != null) {
+            try {
+                if (notificationManager.getNotificationChannel(CHANNEL_IDLE) == null) {
+                    NotificationChannel ch = new NotificationChannel(CHANNEL_IDLE, "No sensor connected",
+                            NotificationManager.IMPORTANCE_MIN);
+                    ch.setSound(null, null);
+                    ch.enableVibration(false);
+                    ch.setShowBadge(false);
+                    notificationManager.createNotificationChannel(ch);
+                }
+            } catch (Throwable th) {
+                return GLUCOSENOTIFICATION;
+            }
+        }
+        return CHANNEL_IDLE;
+    }
+
     private Notification makeRestoreStatusNotification(CharSequence message, CharSequence subtitle) {
-        final Notification.Builder builder = mkbuilder(GLUCOSENOTIFICATION);
+        final boolean idle = message != null && message.toString().equals(app.getString(R.string.no_sensors_connected));
+        final Notification.Builder builder = mkbuilder(idle ? idleChannel() : GLUCOSENOTIFICATION);
         builder.setSmallIcon(R.drawable.novalue).setOnlyAlertOnce(true)
                 .setContentTitle(message).setWhen(0L).setShowWhen(false).setOngoing(true);
         if (subtitle != null) builder.setContentText(subtitle);

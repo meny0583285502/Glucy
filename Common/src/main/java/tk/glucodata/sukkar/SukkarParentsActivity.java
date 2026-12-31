@@ -36,8 +36,9 @@ import java.net.URL;
  */
 public class SukkarParentsActivity extends Activity {
     private static final long REFRESH_MS = 60000;
-    private static final int BG = Color.parseColor("#0f172a"), CARD = Color.parseColor("#1e293b"),
-        MUTED = Color.parseColor("#94a3b8"), TEXT = Color.parseColor("#e2e8f0");
+    private static final int BG = Color.parseColor("#1e1e2e"), CARD = Color.parseColor("#2a2a3e"),
+        MUTED = Color.parseColor("#9090a8"), TEXT = Color.parseColor("#e0e0f0"), LINE = Color.parseColor("#44445c"),
+        ACCENT = Color.parseColor("#4ade80"), BTN2 = Color.parseColor("#4a4a6a");
     private final Handler h = new Handler(Looper.getMainLooper());
     private LinearLayout cards, insBox, linkedBox, sections;
     private TextView updated;
@@ -74,7 +75,7 @@ public class SukkarParentsActivity extends Activity {
         bar.setPadding(dp(14), dp(34), dp(8), dp(6));
         TextView title = new TextView(this);
         title.setText("סוכרפון");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(ACCENT);
         title.setTextSize(22);
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         Button menu = new Button(this);
@@ -115,24 +116,44 @@ public class SukkarParentsActivity extends Activity {
     }
 
     private LinearLayout card(ViewGroup p, int border) {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.HORIZONTAL);
         GradientDrawable g = new GradientDrawable();
         g.setColor(CARD); g.setCornerRadius(dp(12));
-        if (border != 0) g.setStroke(dp(2), border);
-        c.setBackground(g);
-        c.setPadding(dp(14), dp(10), dp(14), dp(10));
+        outer.setBackground(g);
+        if (border != 0) {
+            View stripe = new View(this);
+            stripe.setBackgroundColor(border);
+            outer.addView(stripe, new LinearLayout.LayoutParams(dp(6), ViewGroup.LayoutParams.MATCH_PARENT));
+            outer.setClipToOutline(true);
+        }
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(16), dp(12), dp(16), dp(12));
+        outer.addView(c, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(8), 0, 0);
-        p.addView(c, lp);
+        lp.setMargins(0, 0, 0, dp(10));
+        p.addView(outer, lp);
+        c.setTag(outer);
         return c;
+    }
+
+    private void box(View v, boolean filled) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(8));
+        if (filled) g.setColor(ACCENT); else { g.setColor(BG); g.setStroke(dp(1), LINE); }
+        v.setBackground(g);
     }
 
     private EditText field(ViewGroup p, String hint, int type) {
         EditText e = new EditText(this);
         e.setHint(hint); e.setInputType(type);
-        e.setTextColor(Color.WHITE); e.setHintTextColor(MUTED);
-        p.addView(e);
+        e.setTextColor(TEXT); e.setHintTextColor(MUTED);
+        e.setPadding(dp(11), dp(9), dp(11), dp(9));
+        box(e, false);
+        LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ep.setMargins(0, dp(6), 0, dp(4));
+        p.addView(e, ep);
         return e;
     }
 
@@ -146,7 +167,11 @@ public class SukkarParentsActivity extends Activity {
     private Button button(ViewGroup p, String label, View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(label); b.setOnClickListener(l);
-        p.addView(b);
+        b.setTextColor(BG); b.setAllCaps(false); b.setTypeface(null, android.graphics.Typeface.BOLD);
+        box(b, true);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bp.setMargins(0, dp(6), 0, dp(4));
+        p.addView(b, bp);
         return b;
     }
 
@@ -156,14 +181,20 @@ public class SukkarParentsActivity extends Activity {
         final LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setVisibility(open ? View.VISIBLE : View.GONE);
-        final TextView head = text(c, (open ? "▾ " : "◂ ") + heading, 18, Color.WHITE);
-        head.setPadding(0, dp(4), 0, dp(4));
-        final String hd = heading;
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView ht = text(head, heading, 16, TEXT);
+        ht.setTypeface(null, android.graphics.Typeface.BOLD);
+        head.removeView(ht);
+        head.addView(ht, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView sign = text(head, open ? "−" : "+", 22, MUTED);
+        head.setPadding(0, dp(2), 0, dp(2));
         head.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             boolean show = content.getVisibility() != View.VISIBLE;
             content.setVisibility(show ? View.VISIBLE : View.GONE);
-            head.setText((show ? "▾ " : "◂ ") + hd);
+            sign.setText(show ? "−" : "+");
         } });
+        c.addView(head);
         c.addView(content);
         c.setTag(content);
         return content;
@@ -183,7 +214,7 @@ public class SukkarParentsActivity extends Activity {
 
         // insulin
         LinearLayout ins = section("נתוני הזרקה (בולוס)", true);
-        insSection = (View) ins.getParent();
+        insSection = (View) ((View) ins.getParent()).getParent();
         insSection.setVisibility(View.GONE);
         insShow = check(ins, "הצג נתוני הזרקה");
         insNote = text(ins, "", 13, MUTED);
@@ -261,7 +292,7 @@ public class SukkarParentsActivity extends Activity {
             if (n > 1) { TextView t = text(cards, dev.optString("label", ""), 20, Color.WHITE); t.setPadding(0, dp(12), 0, 0); }
             if (r.optBoolean("paused")) {
                 LinearLayout c = card(cards, 0);
-                text(c, "החשבון מושהה.", 16, Color.WHITE);
+                text(c, "החשבון מושהה.", 16, TEXT);
                 final int idx = dev.optInt("idx", k);
                 button(c, "חזרה לחשבון", new View.OnClickListener() { @Override public void onClick(View v) {
                     JSONObject o = new JSONObject();
@@ -283,14 +314,16 @@ public class SukkarParentsActivity extends Activity {
                 if (x == null) continue;
                 double v = x.optDouble("value", 0);
                 boolean alert = i == 0 && (v > high || v < low);
-                LinearLayout c = card(cards, colorFor(v));
-                TextView t = text(c, x.optString("ago", "") + " (" + x.optString("time", "") + ")", 14, MUTED);
+                LinearLayout c = card(cards, alert ? Color.parseColor("#ef4444") : colorFor(v));
                 LinearLayout row = new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 c.addView(row);
-                TextView val = text(row, (alert ? "⚠️ " : "") + Math.round(v), 44, colorFor(v));
-                text(row, "  מ״ג/ד״ל", 14, MUTED);
-                if (i > 0) { val.setTextSize(30); }
+                TextView tm = text(row, x.optString("ago", "") + " (" + x.optString("time", "") + ")", 14, MUTED);
+                row.removeView(tm);
+                row.addView(tm, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                TextView val = text(row, (alert ? "⚠️ " : "") + Math.round(v), 26, colorFor(v));
+                val.setTypeface(null, android.graphics.Typeface.BOLD);
+                text(row, "  מ״ג/ד״ל", 11, MUTED);
             }
         }
         updated.setText(problem ? "חלק מהנתונים לא זמינים" : "עודכן: " + new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date()));

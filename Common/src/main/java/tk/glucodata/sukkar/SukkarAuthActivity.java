@@ -31,8 +31,8 @@ import java.util.Map;
 
 /** Sukkarphone parents mode: native sign-in (name + phone) and sign-up for every account type, no browser involved. */
 public class SukkarAuthActivity extends Activity {
-    private static final int BG = Color.parseColor("#0f172a"), CARD = Color.parseColor("#1e293b"),
-        MUTED = Color.parseColor("#94a3b8"), ACCENT = Color.parseColor("#2563eb"), OFF = Color.parseColor("#334155");
+    private static final int BG = Color.parseColor("#1e1e2e"), CARD = Color.parseColor("#2a2a3e"),
+        MUTED = Color.parseColor("#9090a8"), ACCENT = Color.parseColor("#4ade80"), OFF = Color.parseColor("#4a4a6a");
     private final Handler h = new Handler(Looper.getMainLooper());
     private LinearLayout form;
     private TextView msg;
@@ -57,7 +57,7 @@ public class SukkarAuthActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("סוכרפון");
-        title.setTextColor(Color.WHITE); title.setTextSize(34); title.setGravity(Gravity.CENTER);
+        title.setTextColor(ACCENT); title.setTextSize(34); title.setGravity(Gravity.CENTER);
         root.addView(title);
         TextView sub = new TextView(this);
         sub.setText("מעקב אחרי ערכי סוכר מרחוק");
@@ -104,8 +104,10 @@ public class SukkarAuthActivity extends Activity {
 
     private void paint(Button b, boolean on) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(on ? ACCENT : OFF); g.setCornerRadius(dp(10));
+        g.setColor(on ? ACCENT : OFF); g.setCornerRadius(dp(8));
         b.setBackground(g);
+        b.setTextColor(on ? BG : Color.WHITE);
+        b.setAllCaps(false);
     }
 
     private EditText field(String key, String label, int type) {
